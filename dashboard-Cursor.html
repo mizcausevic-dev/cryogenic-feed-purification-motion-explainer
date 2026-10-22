@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="cosmic-cyber" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cryogenic Feed Purification Explainer — Architecture & Strategy Dashboard</title>
+  <style>
+    :root {
+      --bg: #0B1019;
+      --panel: #131C2B;
+      --text: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #344257;
+      --accent: #00E5FF;
+      --accent-2: #FFD166;
+      --accent-3: #9D4EDD;
+      --radius: 14px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* 1. Bento Grid */
+    [data-theme="bento-grid"][data-mode="dark"] {
+      --bg: #090A0F; --panel: #141722; --text: #F3F4F6; --muted: #9CA3AF; --border: #262B3D; --accent: #38BDF8; --accent-2: #FBBF24; --accent-3: #A78BFA; --radius: 20px;
+    }
+    [data-theme="bento-grid"][data-mode="light"] {
+      --bg: #F3F4F6; --panel: #FFFFFF; --text: #111827; --muted: #4B5563; --border: #E5E7EB; --accent: #0284C7; --accent-2: #D97706; --accent-3: #7C3AED; --radius: 20px;
+    }
+
+    /* 2. Cosmic Cyber (Default) */
+    [data-theme="cosmic-cyber"][data-mode="dark"] {
+      --bg: #0B1019; --panel: #131C2B; --text: #F1F5F9; --muted: #94A3B8; --border: #344257; --accent: #00E5FF; --accent-2: #FFD166; --accent-3: #9D4EDD; --radius: 12px;
+    }
+    [data-theme="cosmic-cyber"][data-mode="light"] {
+      --bg: #EEF4FA; --panel: #FFFFFF; --text: #0F172A; --muted: #475569; --border: #CBD5E1; --accent: #0088A3; --accent-2: #B45309; --accent-3: #6D28D9; --radius: 12px;
+    }
+
+    /* 3. Swiss Architect */
+    [data-theme="swiss-architect"][data-mode="dark"] {
+      --bg: #0E0E0E; --panel: #181818; --text: #FAFAFA; --muted: #A3A3A3; --border: #333333; --accent: #FF3B30; --accent-2: #00E5FF; --accent-3: #FFD166; --radius: 2px;
+    }
+    [data-theme="swiss-architect"][data-mode="light"] {
+      --bg: #F7F7F5; --panel: #FFFFFF; --text: #111111; --muted: #555555; --border: #222222; --accent: #D92318; --accent-2: #006680; --accent-3: #92400E; --radius: 2px;
+    }
+
+    /* 4. Aqua Web 2.0 */
+    [data-theme="aqua-web"][data-mode="dark"] {
+      --bg: #061826; --panel: #0D2B42; --text: #E0F2FE; --muted: #7DD3FC; --border: #1E4E75; --accent: #38BDF8; --accent-2: #FDE047; --accent-3: #C084FC; --radius: 18px;
+    }
+    [data-theme="aqua-web"][data-mode="light"] {
+      --bg: #E0F2FE; --panel: #FFFFFF; --text: #0C4A6E; --muted: #0369A1; --border: #7DD3FC; --accent: #0284C7; --accent-2: #CA8A04; --accent-3: #7E22CE; --radius: 18px;
+    }
+
+    /* 5. Pop Brutalist */
+    [data-theme="pop-brutalist"][data-mode="dark"] {
+      --bg: #121016; --panel: #1F1B29; --text: #FFFDF7; --muted: #D4C5F9; --border: #FACC15; --accent: #00E5FF; --accent-2: #FF2D55; --accent-3: #A3E635; --radius: 4px;
+    }
+    [data-theme="pop-brutalist"][data-mode="light"] {
+      --bg: #FEF08A; --panel: #FFFFFF; --text: #000000; --muted: #333333; --border: #000000; --accent: #0055FF; --accent-2: #D90429; --accent-3: #65A30D; --radius: 4px;
+    }
+
+    /* 6. Steel Tactical */
+    [data-theme="steel-tactical"][data-mode="dark"] {
+      --bg: #0D1114; --panel: #171E24; --text: #E2E8F0; --muted: #8B9BB4; --border: #344257; --accent: #34D399; --accent-2: #F59E0B; --accent-3: #60A5FA; --radius: 6px;
+    }
+    [data-theme="steel-tactical"][data-mode="light"] {
+      --bg: #E2E8F0; --panel: #F8FAFC; --text: #0F172A; --muted: #475569; --border: #94A3B8; --accent: #059669; --accent-2: #B45309; --accent-3: #2563EB; --radius: 6px;
+    }
+
+    /* 7. Parchment */
+    [data-theme="parchment"][data-mode="dark"] {
+      --bg: #1C1814; --panel: #28221C; --text: #F5EBE0; --muted: #C2B29F; --border: #4A3E33; --accent: #E09F3E; --accent-2: #66FCF1; --accent-3: #D4A373; --radius: 8px;
+    }
+    [data-theme="parchment"][data-mode="light"] {
+      --bg: #F6F0E4; --panel: #FFFDF9; --text: #2B2118; --muted: #6B5B4B; --border: #D8CBB8; --accent: #9E5A14; --accent-2: #006D77; --accent-3: #6C584C; --radius: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      transition: background 0.2s, color 0.2s;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border);
+    }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, button, a.btn {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: var(--radius); font-family: var(--font-mono);
+      font-size: 12px; cursor: pointer; text-decoration: none;
+    }
+    select:hover, button:hover, a.btn:hover { border-color: var(--accent); }
+    .badge {
+      display: inline-block; padding: 3px 8px; border-radius: 99px;
+      font-family: var(--font-mono); font-size: 11px; border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .grid-10 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px; margin-top: 24px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+    }
+    .card h3 {
+      margin: 0 0 8px 0; font-size: 15px; display: flex; align-items: center; gap: 8px;
+      color: var(--accent); font-family: var(--font-mono);
+    }
+    .card p { margin: 0; font-size: 13.5px; color: var(--text); }
+    .state-machine {
+      margin-top: 24px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .stages-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px; margin-top: 14px;
+    }
+    .stage-box {
+      border: 1px solid var(--border); border-radius: var(--radius); padding: 12px;
+      background: var(--bg);
+    }
+    .stage-box .frames { font-family: var(--font-mono); font-size: 11px; color: var(--accent-2); }
+    .stage-box .stitle { font-weight: 700; font-size: 13px; margin: 4px 0; }
+    .stage-box .sdesc { font-size: 12px; color: var(--muted); }
+    @media (prefers-reduced-motion: reduce) {
+      *, ::before, ::after { transition-duration: 0.001ms !important; animation-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <span class="badge">INDUSTRIAL GASES &amp; CRYOGENICS // 1,020 FRAMES @ 30 FPS</span>
+        <h1 style="margin: 8px 0 4px 0; font-size: 24px;">Cryogenic Feed Purification — Product, Architecture &amp; State Machine Dashboard</h1>
+        <div style="font-size: 13px; color: var(--muted); font-family: var(--font-mono);">
+          Palette: #0B1019 Stage • #344257 Material • #00E5FF Transport • #FFD166 Energy • #9D4EDD Control
+        </div>
+      </div>
+      <div class="controls">
+        <label for="themeSelect" style="font-size:12px;font-family:var(--font-mono);color:var(--muted);">Theme:</label>
+        <select id="themeSelect" aria-label="Select Theme">
+          <option value="cosmic-cyber">Cosmic Cyber</option>
+          <option value="bento-grid">Bento Grid</option>
+          <option value="swiss-architect">Swiss Architect</option>
+          <option value="aqua-web">Aqua Web 2.0</option>
+          <option value="pop-brutalist">Pop Brutalist</option>
+          <option value="steel-tactical">Steel Tactical</option>
+          <option value="parchment">Parchment</option>
+        </select>
+        <button id="modeToggle" type="button">Toggle Light/Dark</button>
+        <a class="btn" href="./index.html">← Back to Live Motion Explainer</a>
+      </div>
+    </header>
+
+    <!-- Interactive 1,020-Frame State Machine Pipeline Visualization -->
+    <section class="state-machine">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h2 style="margin:0;font-size:17px;font-family:var(--font-mono);">
+          Deterministic 34s (1,020-Frame) Camera &amp; Mechanism State Machine
+        </h2>
+        <span style="font-family:var(--font-mono);font-size:12px;color:var(--accent);">
+          Basis: Air Products Cryogenic Air Separation Architecture
+        </span>
+      </div>
+      <div class="stages-row">
+        <div class="stage-box">
+          <div class="frames">FRAMES 000–149 | 0–5s</div>
+          <div class="stitle">1. Upstream Vessel Reveal</div>
+          <div class="sdesc">Reveal abstract adsorbent vessels upstream of cold box; measured three-quarter push toward active region.</div>
+        </div>
+        <div class="stage-box">
+          <div class="frames">FRAMES 150–299 | 5–10s</div>
+          <div class="stitle">2. Selective H₂O &amp; CO₂ Cutaway</div>
+          <div class="sdesc">Sectional close-up of Vessel A removing water vapor and CO₂ across basal desiccant and molecular sieve zones.</div>
+        </div>
+        <div class="stage-box">
+          <div class="frames">FRAMES 300–509 | 10–17s</div>
+          <div class="stitle">3. Purified Feed Pathway</div>
+          <div class="sdesc">Track purified feed (#00E5FF) through dust filtration while keeping control telemetry (#9D4EDD) distinct.</div>
+        </div>
+        <div class="stage-box">
+          <div class="frames">FRAMES 510–749 | 17–25s</div>
+          <div class="stitle">4. Parallel Regeneration</div>
+          <div class="sdesc">Conceptual TSA regeneration of Vessel B using heated dry waste gas (#FFD166) with qualitative thermal inset.</div>
+        </div>
+        <div class="stage-box">
+          <div class="frames">FRAMES 750–1019 | 25–34s</div>
+          <div class="stitle">5. Cold Box Protection</div>
+          <div class="sdesc">Pull back to stable overview; protect BAHX &amp; distillation column while retaining visible ΔP &amp; purge losses.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Required Strategic & Engineering Dimensions -->
+    <section class="grid-10">
+      <div class="card">
+        <h3>01 // What the Product Is</h3>
+        <p>A code-driven, 34-second (30 fps, 1,020-frame) anatomical motion explainer and companion SEO/AEO technical publication illustrating front-end molecular sieve air purification upstream of a cryogenic air separation unit (ASU) cold box.</p>
+      </div>
+      <div class="card">
+        <h3>02 // Who It Is For</h3>
+        <p>Industrial gas process engineers, ASU plant operations teams, technical product marketers, and enterprise B2B buyers evaluating on-site cryogenic nitrogen supply and front-end purification reliability.</p>
+      </div>
+      <div class="card">
+        <h3>03 // Why It Wins</h3>
+        <p>Replaces static PFDs and decorative 3D marketing animations with frame-accurate causal transparency: non-emissive semantic overlays (#00E5FF, #FFD166, #9D4EDD), explicit mass/energy accounting, and honest technical boundaries.</p>
+      </div>
+      <div class="card">
+        <h3>04 // How It Is Structured</h3>
+        <p>Built on Vite + React 19 + TypeScript + Motion core (`animate()`). Frame state (`0–1019`) deterministically drives 3D camera interpolation, SVG cutaway layers, qualitative mathematical insets, and an integrated Medium article reader.</p>
+      </div>
+      <div class="card">
+        <h3>05 // How Users Discover It</h3>
+        <p>Organic search and AI answer engine citations (AEO/GEO) via the bundled long-form engineering article targeting <code>cryogenic feed purification</code>, <code>molecular sieve adsorption</code>, and <code>cold box freeze protection</code>, backed by `TechArticle` JSON-LD.</p>
+      </div>
+      <div class="card">
+        <h3>06 // How Users Engage With It</h3>
+        <p>Users scrub any frame from `0` to `1019`, jump directly across the 5 camera stages, toggle semantic overlays (transport, thermal energy, control state, cutaway, losses), and inspect component hotspot callouts.</p>
+      </div>
+      <div class="card">
+        <h3>07 // How Users Convert</h3>
+        <p>Interactive stage selectors and inline article frame-seek links transition readers between prose equations and visual confirmation, tracked via canonical `dataLayer` events (`content_engagement_click`, `tool_complete`, `self_serve_cta_click`).</p>
+      </div>
+      <div class="card">
+        <h3>08 // How It Makes Money</h3>
+        <p>Serves as a reusable technical sales-enablement and authority asset for high-contract-value industrial equipment, engineering consulting, and technical directory properties without relying on fabricated performance claims.</p>
+      </div>
+      <div class="card">
+        <h3>09 // How It Launches</h3>
+        <p>Ships with automated TypeScript/Vite static compilation (`dist/`), pushed to the GitHub repository (`main` + live `gh-pages` branch preview), and accompanied by the standalone Medium publication file (`article-Medium-Claude.md`).</p>
+      </div>
+      <div class="card">
+        <h3>10 // How It Improves After Launch</h3>
+        <p>The declarative stage schema (`src/data/explainerSpec.ts`) repurposes cleanly across adjacent verticals: LNG amine/sieve pretreatment trains, green hydrogen deoxo-dryers, and semiconductor sub-ppb point-of-use purifiers.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_THEME = 'cryo_dashboard_theme_v1';
+      const STORAGE_MODE = 'cryo_dashboard_mode_v1';
+      const html = document.documentElement;
+      const select = document.getElementById('themeSelect');
+      const modeBtn = document.getElementById('modeToggle');
+
+      const savedTheme = localStorage.getItem(STORAGE_THEME) || 'cosmic-cyber';
+      const savedMode = localStorage.getItem(STORAGE_MODE) || 'dark';
+      html.setAttribute('data-theme', savedTheme);
+      html.setAttribute('data-mode', savedMode);
+      if (select) select.value = savedTheme;
+
+      if (select) {
+        select.addEventListener('change', function (e) {
+          const val = e.target.value;
+          html.setAttribute('data-theme', val);
+          localStorage.setItem(STORAGE_THEME, val);
+        });
+      }
+
+      if (modeBtn) {
+        modeBtn.addEventListener('click', function () {
+          const next = html.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+          html.setAttribute('data-mode', next);
+          localStorage.setItem(STORAGE_MODE, next);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
